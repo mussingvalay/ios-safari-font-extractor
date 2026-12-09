@@ -1,17 +1,13 @@
-(() => {
-    const FONT_PATTERN = /\.(?:woff2?|ttf|otf)(?:[?#]|$)/i;
+var FONT_PATTERN = /\.(?:woff2?|ttf|otf)(?:[?#]|$)/i;
 
-    const resources = performance.getEntriesByType("resource");
+var urls = [...new Set(
+    performance.getEntriesByType("resource")
+        .map(resource => resource.name)
+        .filter(url => FONT_PATTERN.test(url))
+)];
 
-    const fontURLs = [...new Set(
-        resources
-            .map(resource => resource.name)
-            .filter(url => FONT_PATTERN.test(url))
-    )];
-
-    const output = fontURLs.length > 0
-        ? fontURLs.join("\n")
-        : "No loaded web fonts found.";
-
-    completion(output);
-})();
+completion(
+    urls.length > 0
+        ? urls
+        : ["No supported font URLs found."]
+);
